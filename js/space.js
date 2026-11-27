@@ -40,24 +40,19 @@ function updateStageTransform() {
 }
 
 // bulb_light (커서 조명 효과) 위치 업데이트 함수
-function updateBulbPosition(e_pageX, e_pageY) {
-  const $frontGrid = $(".rect-front"); // 기준면: 터널 가장 안쪽 벽의 그리드 영역
-  if (!$frontGrid.length) return;
+function updateBulbPosition(clientX, clientY) {
+  const front = document.querySelector(".face.front");
+  const bulb = front?.querySelector(".bulb_light");
+  if (!bulb) return;
 
-  const frontGridOffset = $frontGrid.offset(); // .rect-front의 화면상 위치
+  // 브라우저 좌표를 실제 원근·반응형 배율이 적용된 앞면 좌표로 변환합니다.
+  const bounds = front.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const x = (clientX - bounds.left) * front.clientWidth / bounds.width;
+  const y = (clientY - bounds.top) * front.clientHeight / bounds.height;
 
-  // 마우스 위치를 .rect-front 기준으로 변환
-  let relativeX = (e_pageX - frontGridOffset.left) / stageScale;
-  let relativeY = (e_pageY - frontGridOffset.top) / stageScale;
-
-  // bulb_light의 중심이 마우스 커서를 따르도록 위치 조정 (너비/높이 300px의 절반인 150px 빼줌)
-  const bulbOffsetX = 150;
-  const bulbOffsetY = 150;
-
-  $(".bulb_light").css({
-    left: relativeX - bulbOffsetX + "px",
-    top: relativeY - bulbOffsetY + "px",
-  });
+  bulb.style.left = `${x - bulb.offsetWidth / 2}px`;
+  bulb.style.top = `${y - bulb.offsetHeight / 2}px`;
 }
 
 // --- jQuery 사용 이벤트 핸들러 ---
@@ -267,7 +262,7 @@ $(document).on("mousemove", function (e) {
   }
 
   // 2. bulb_light 위치 업데이트
-  updateBulbPosition(e.pageX, e.pageY);
+  updateBulbPosition(e.clientX, e.clientY);
 
   // 3. 커스텀 커서 위치 업데이트
   if (cursorElement && followerElement) {

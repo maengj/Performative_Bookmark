@@ -73,8 +73,8 @@ function loadLeftContainer(jsonUrl, animateChange = false) {
           .querySelectorAll(".catname, .folder-list-item .title, .folder-list .folder-list-item > a")
           .forEach((text) => {
             text.animate(
-              [{ opacity: 0.45 }, { opacity: 1 }],
-              { duration: 320, easing: "ease-out" }
+              [{ opacity: 0.2 }, { opacity: 1 }],
+              { duration: 480, easing: "ease-in-out" }
             );
           });
       }
