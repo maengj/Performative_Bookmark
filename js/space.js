@@ -282,16 +282,6 @@ $(document).ready(function () {
   $("#home").on("click", function () {
     window.location.href = "index.html";
   });
-  $("#index-btn").on("click", function () {
-    window.location.href = "list_index.html";
-  });
-  $("#cards-btn").on("click", function () {
-    window.location.href = "card_stack.html";
-  });
-  $("#drawer-btn").on("click", function () {
-    window.location.href = "drawer2.html";
-  });
-
   $(".step-circle").on("mouseover", function () {
     var t = $(this).attr("target");
     $("." + t).fadeIn();

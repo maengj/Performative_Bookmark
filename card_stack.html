@@ -4,15 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Scroll and pick the card</title>
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2" />
     <link rel="stylesheet" type="text/css" href="style/reset.css" />
     <link rel="stylesheet" type="text/css" href="style/fade.css" />
-    <link rel="stylesheet" type="text/css" href="style/card_stack.css?v=fit-table" />
-    <link rel="stylesheet" href="style/viewport.css?v=4" />
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="style/card_stack.css?v=toolbar" />
+    <link rel="stylesheet" href="style/viewport.css?v=6" />
     <link
       href="https://fonts.cdnfonts.com/css/abhaya-libre-2"
       rel="stylesheet"
@@ -28,18 +27,17 @@
     <div class="cursor"></div>
     <div class="cursor-follower"></div>
     <a id="home" href="index.html" aria-label="랜딩 페이지로 돌아가기">**</a>
-    <button id="toggle-view" class="change-mode" style="z-index: 99">
-      Grid
-    </button>
-
-    <div class="breadcomb">
-      <a href="index.html">SPACE</a>
-      <a class="big-cate" href="drawer2.html">CATEGORY</a>
-      <a class="cates">SUBCATEGOY</a>
+    <div class="card-toolbar">
+      <nav class="breadcomb" aria-label="Bookmark location">
+        <a href="index.html">SPACE</a><a class="big-cate" href="drawer2.html" hidden></a><span class="cates"> &gt; ALL</span>
+      </nav>
+      <button id="toggle-view" class="change-mode" disabled>Grid</button>
     </div>
 
-    <div class="stack" id="stack"></div>
-    <script src="js/fade.js"></script>
-    <script src="js/card.js?v=7"></script>
+    <div class="stack" id="stack">
+      <p class="card-status" role="status" lang="ko">북마크를 불러오는 중…</p>
+    </div>
+    <script src="js/fade.js?v=3"></script>
+    <script src="js/card.js?v=8"></script>
   </body>
 </html>

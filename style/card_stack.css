@@ -42,41 +42,53 @@ button {
   color: var(--pink);
 }
 
+.card-toolbar {
+  position: absolute;
+  z-index: 99;
+  inset: 40px 40px auto 150px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .breadcomb,
 .change-mode {
   font: clamp(12px, 1.4vw, 20px)/1.2 var(--space-mono);
   padding: 4px 10px;
+  background: white;
+  color: black;
+  text-transform: uppercase;
 }
 
 .breadcomb {
-  width: -moz-fit-content;
-  width: fit-content;
-  position: relative;
-  top: 40px;
-  left: 150px;
-  background-color: white;
-  color: black;
-}
-.breadcomb a {
-  text-transform: uppercase;
-}
-.breadcomb a:hover {
-  background-color: var(--pink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .change-mode {
-  position: absolute;
-  right: 40px;
-  top: 40px;
-  color: black;
-  background-color: white;
-  text-transform: uppercase;
-  pointer-events: auto;
+  flex: none;
   cursor: pointer;
 }
+
+.breadcomb a:hover,
 .change-mode:hover {
   background-color: var(--pink);
-  color: black;
+}
+
+.card-status {
+  color: white;
+  font: 14px/1.5 var(--space-mono);
+}
+
+.card-status a {
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .card-toolbar {
+    inset: 76px 12px auto;
+  }
 }
 
 .tab {

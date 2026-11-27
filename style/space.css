@@ -102,17 +102,6 @@ body p {
   font-size: 170px;
   color: #4a77c6;
 }
-.outer-stage .pagelist {
-  gap: 16px;
-}
-.outer-stage .pagelist {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-}
 
 #move {
   position: absolute;
@@ -645,91 +634,62 @@ body p {
   border: 4px solid white;
 }
 
-#cards-btn,
-#index-btn,
-#drawer-btn {
+.pagelist {
+  --tab-rail: clamp(28px, 5vw, 74px);
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  right: 0;
+  width: clamp(108px, 13vw, 170px);
+  height: 88vh;
+  height: min(88dvh, 1320px);
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.pagelist a {
+  position: relative;
+  color: black;
   pointer-events: auto;
-  box-shadow: 10px 10px 10px 10px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: space-between;
+  transform: translateX(calc(100% - var(--tab-rail)));
+  transition: transform 300ms ease;
+  box-shadow: 4px 5px 12px rgb(0 0 0 / 28%);
 }
 
-.cards,
-.index,
-.drawer {
+.pagelist a:hover,
+.pagelist a:focus-visible {
+  transform: translateX(0);
+}
+
+.pagelist p,
+.pagelist small {
+  position: absolute;
+  inset-block: 0;
   writing-mode: vertical-rl;
-  padding: 18px;
-  padding-top: 60px;
-  color: black;
-  height: 440px;
-  font-size: 24px;
-  justify-content: flex-end;
-}
-.cards p,
-.index p,
-.drawer p {
-  display: flex;
   color: black;
 }
-.cards small,
-.index small,
-.drawer small {
-  text-align: left;
-  font-size: 16px;
-  line-height: 1.2;
+
+.pagelist p {
+  left: 0;
+  width: var(--tab-rail);
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  font: clamp(10px, 2.65vh, 24px)/1 var(--space-mono);
 }
 
-.drawer {
-  position: relative;
-  background-color: var(--yellow);
-  transition: right 0.3s ease-in;
-  right: -80px;
-  width: 170px;
-  display: flex;
-  align-items: flex-end;
-  z-index: 3;
-}
-.drawer:hover {
-  background-color: var(--yellow);
-  right: 0px;
+.pagelist small {
+  left: var(--tab-rail);
+  right: 0;
+  padding: 8px;
+  font: clamp(9px, 1.4vh, 14px)/1.2 var(--space-mono);
+  overflow: hidden;
 }
 
-.cards {
-  background-color: var(--pink);
-  position: relative;
-  height: 500px;
-  padding-top: 80px;
-  top: -80px;
-  right: -80px;
-  transition: right 0.3s ease-in;
-  width: 170px;
-  display: flex;
-  align-items: flex-end;
-  z-index: 2;
-}
-.cards:hover {
-  background-color: var(--pink);
-  right: 0px;
-}
-
-.index {
-  background-color: var(--green);
-  position: relative;
-  height: 500px;
-  padding-top: 80px;
-  top: -160px;
-  right: -80px;
-  transition: right 0.3s ease-in;
-  width: 170px;
-  display: flex;
-  align-items: flex-end;
-  z-index: 1;
-}
-.index:hover {
-  background-color: var(--green);
-  right: 0px;
-}
+.pagelist .drawer { background-color: var(--yellow); }
+.pagelist .cards { background-color: var(--pink); }
+.pagelist .index { background-color: var(--green); }
 
 .light-source {
   position: fixed;

@@ -70,18 +70,6 @@
     overflow-x: hidden;
   }
 
-  .card-page .breadcomb {
-    top: 76px;
-    left: 12px;
-    max-width: calc(100% - 90px);
-    overflow-wrap: anywhere;
-  }
-
-  .card-page #toggle-view {
-    top: 76px;
-    right: 12px;
-  }
-
   .index-page .hero {
     font-size: clamp(48px, 15vw, 100px);
     height: auto;

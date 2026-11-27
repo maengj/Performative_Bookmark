@@ -13,17 +13,13 @@ async function initializeCards() {
   const params = new URLSearchParams(window.location.search);
   const category = params.get("cate"); // "Development"
   const bigcategory = params.get("bigcate"); // "Development"
+  const categoryLink = document.querySelector(".big-cate");
+  categoryLink.hidden = !bigcategory;
   if (bigcategory) {
-    $(".big-cate").text(" > " + bigcategory);
-    $(".big-cate").attr("href", `drawer2.html?bigcate=${encodeURIComponent(bigcategory)}`);
-  } else {
-    $(".big-cate").html("");
+    categoryLink.textContent = " > " + bigcategory;
+    categoryLink.href = `drawer2.html?bigcate=${encodeURIComponent(bigcategory)}`;
   }
-  if (category) {
-    $(".cates").text(" > " + category);
-  } else {
-    $(".cates").html("> All");
-  }
+  document.querySelector(".cates").textContent = " > " + (category || "All");
 
   let modelData;
   if (category && bigcategory === "folder") {
@@ -145,7 +141,7 @@ async function initializeCards() {
 
   const stackCards = document.createDocumentFragment();
 
-  $.each(modelData, function (i, d) {
+  modelData.forEach((d, i) => {
     // 1) 카드 생성 & 이벤트 등록
 
     const book = document.createElement("div");
@@ -316,7 +312,8 @@ async function initializeCards() {
     }
   });
 
-  stack.appendChild(stackCards);
+  stack.replaceChildren(stackCards);
+  toggleBtn.disabled = false;
 
   // 2) Grid/Stack 토글
   toggleBtn.addEventListener("click", () => {
@@ -389,16 +386,14 @@ async function initializeCards() {
     if (e.button === 1) isMiddle = false;
   });
 
-  $(document).ready(function () {
-    currentTopIndex = 15;
-    updateBookTransforms();
-    setTimeout(() => {
-      books.forEach((book) => {
-        book.style.transition = "transform 0.2s ease";
-      });
-    }, 1500);
+  currentTopIndex = 15;
+  updateBookTransforms();
+  setTimeout(() => {
+    books.forEach((book) => {
+      book.style.transition = "transform 0.2s ease";
+    });
+  }, 1500);
 
-  });
   // 커서 요소 가져오기
   const cursor = document.querySelector(".cursor");
   const follower = document.querySelector(".cursor-follower");
@@ -417,7 +412,7 @@ async function initializeCards() {
 
 initializeCards().catch((error) => {
   console.error(error);
-  document.getElementById("stack").textContent = "북마크 데이터를 불러오지 못했습니다.";
+  document.getElementById("stack").innerHTML = '<p class="card-status" role="status" lang="ko">북마크 데이터를 불러오지 못했습니다. <a href="">다시 시도</a></p>';
 });
 
 function convertTimestampToYYYYMMDD(microTimestamp) {
