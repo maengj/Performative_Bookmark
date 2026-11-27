@@ -17,3 +17,35 @@ function navigateWithFade(url) {
     window.location.href = url;
   }, 400);
 }
+
+const referenceStage = document.querySelector(".reference-stage");
+let stageScale = 1;
+
+if (referenceStage) {
+  function fitReferenceStage() {
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    stageScale = Math.min(viewportWidth / 2560, viewportHeight / 1440);
+
+    referenceStage.style.setProperty("--stage-scale", stageScale);
+    referenceStage.style.setProperty("--stage-width", `${viewportWidth / stageScale}px`);
+    referenceStage.style.setProperty("--stage-height", `${viewportHeight / stageScale}px`);
+  }
+
+  fitReferenceStage();
+  window.addEventListener("resize", fitReferenceStage);
+}
+
+// 기존 데이터 JS 파일을 필요한 화면에서만 불러옵니다.
+function loadDataScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`데이터 로드 실패: ${src}`));
+    };
+    document.head.appendChild(script);
+  });
+}

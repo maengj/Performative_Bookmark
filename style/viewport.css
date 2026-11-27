@@ -1,0 +1,144 @@
+:root {
+  --home-mark-size: clamp(36px, 5vw, 70px);
+  --home-mark-inset: 12px;
+}
+
+#home {
+  position: fixed;
+  top: var(--home-mark-inset);
+  left: var(--home-mark-inset);
+  z-index: 1000;
+  font: 700 var(--home-mark-size)/1 var(--space-mono);
+  text-decoration: none;
+  cursor: grab;
+}
+
+/* 전시 좌표계의 배율을 유지하면서 장면을 뷰포트 가장자리까지 확장합니다. */
+.reference-stage {
+  width: var(--stage-width, 2560px);
+  height: var(--stage-height, 1440px);
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: top left;
+  overflow: hidden;
+}
+.mobile-notice {
+  display: none;
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  body .mobile-notice {
+    display: block;
+    position: fixed;
+    z-index: 10000;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 8px 12px;
+    background: #111;
+    color: #fff;
+    border: 1px solid #ccc;
+    font: 14px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  body .cursor,
+  body .cursor-follower {
+    display: none;
+  }
+}
+
+/* 스크롤하는 두 화면은 화면 폭에 맞춰 열과 여백을 조정합니다. */
+@media (max-width: 1900px) {
+  body.index-page {
+    --index-inline-padding: clamp(12px, 5vw, 150px);
+  }
+
+  .index-page .eng-list-item .label {
+    flex-basis: clamp(40px, 10vw, 200px);
+    padding: clamp(6px, 2vw, 48px);
+  }
+}
+
+@media (max-width: 767px) {
+  body.grid-view.card-page {
+    overflow-x: hidden;
+  }
+
+  .card-page .breadcomb {
+    top: 76px;
+    left: 12px;
+    max-width: calc(100% - 90px);
+    overflow-wrap: anywhere;
+  }
+
+  .card-page #toggle-view {
+    top: 76px;
+    right: 12px;
+  }
+
+  .index-page .hero {
+    font-size: clamp(48px, 15vw, 100px);
+    height: auto;
+    padding-top: 65px;
+  }
+
+  .index-page .eng-list-item .value-row {
+    flex-wrap: wrap;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .index-page .eng-list-item .value-row .title {
+    flex: 1 0 100%;
+  }
+}
+
+.site-credit {
+  position: fixed;
+  z-index: 10;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  padding: 5px 8px;
+  background: transparent;
+  color: #dadada;
+  text-align: right;
+  font: 8px/1.45 var(--space-mono, monospace);
+  pointer-events: none;
+}
+
+.site-credit-author {
+  display: block;
+  color: #fff;
+}
+
+.site-credit a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.site-credit a:hover,
+.site-credit a:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.site-credit small {
+  display: block;
+  font-size: 6px;
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .site-credit {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px);
+  }
+}

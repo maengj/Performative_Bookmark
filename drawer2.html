@@ -1,76 +1,65 @@
 <!DOCTYPE html>
-<html lang="en" style="width: 2560px; height: 1440px; overflow: hidden">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pick Category</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <link rel="stylesheet" type="text/css" href="style/reset.css" />
     <link rel="stylesheet" type="text/css" href="style/fade.css" />
-    <link rel="stylesheet" type="text/css" href="style/drawer2.css" />
+    <link rel="stylesheet" type="text/css" href="style/drawer2.css?v=right-markers" />
+    <link rel="stylesheet" href="style/viewport.css?v=4" />
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   </head>
-  <body class="fade-out" style="width: 2560px; height: 1440px">
+  <body class="fade-out">
+    <p class="mobile-notice" lang="ko">이 작품은 데스크톱에서 감상하는 것을 권장합니다.</p>
+    <footer class="site-credit">
+      <span class="site-credit-author"><span lang="ko">맹자윤</span> <span lang="en">Jayoon Maeng</span></span>
+      <a href="mailto:jayoonmaeng@gmail.com">jayoonmaeng@gmail.com</a>
+      <small lang="en">© 2024 Jayoon Maeng. All rights reserved.</small>
+    </footer>
     <div class="cursor"></div>
     <div class="cursor-follower"></div>
-    <div id="home">**</div>
-    <div class="top-face">
-      Pick the category you want <br />and move to bookmark cards!
-    </div>
+    <a id="home" href="index.html" aria-label="랜딩 페이지로 돌아가기">**</a>
+    <div class="reference-stage">
+      <div class="top-face">
+        Pick the category you want <br />and move to bookmark cards!
+      </div>
 
-    <div id="main-grid-container">
-      <div id="left-container" class="folder-container"></div>
-      <div class="line line-1"></div>
-      <div class="line line-2"></div>
-      <div class="line line-3"></div>
-      <div class="line line-3"></div>
-      <div class="line line-4"></div>
-      <div class="line line-5"></div>
+      <div id="main-grid-container">
+        <div id="left-container" class="folder-container"></div>
+        <div class="line line-1"></div>
+        <div class="line line-2"></div>
+        <div class="line line-bottom-left" aria-hidden="true"></div>
 
-      <div id="right-container" class="folder-container">
-        <div class="cat-item-container">
-          <div class="cat-title">
-            <div class="cat-box"><p>CATEGORY BOX</p></div>
-          </div>
-        </div>
-        <div class="cat-item-container">
-          <div class="cat-item">
-            <div id="sortedfoldr" class="cat-title">
-              <p>FOLDER_YOU_SORTED</p>
+        <div id="right-container" class="folder-container">
+          <div class="cat-item-container">
+            <span class="right-row-line" aria-hidden="true"></span>
+            <div class="cat-title">
+              <div class="cat-box"><p>CATEGORY BOX</p></div>
             </div>
+          </div>
+          <div class="cat-item-container">
+            <span class="right-row-line" aria-hidden="true"></span>
+            <div class="cat-item">
+              <div id="sortedfoldr" class="cat-title">
+                <p>FOLDER_YOU_SORTED</p>
+              </div>
 
-            <div id="sorteddate" class="cat-title"><p>DATE_YOU_ADDED</p></div>
-            <div id="tags" class="cat-title"><p>AUTO_TAGS</p></div>
+              <div id="sorteddate" class="cat-title"><p>DATE_YOU_ADDED</p></div>
+              <div id="tags" class="cat-title"><p>AUTO_TAGS</p></div>
+            </div>
+          </div>
+          <div class="cat-item-container">
+            <span class="right-row-line" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="cat-item-container"></div>
-      </div>
-      <div class="cross-line reverse cross-12">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
-      </div>
-      <div class="cross-line reverse cross-13">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
-      </div>
-      <div class="cross-line reverse cross-14">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
-      </div>
-      <div class="cross-line reverse cross-15">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
-      </div>
-      <div class="cross-line reverse cross-16">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
-      </div>
-      <div class="cross-line reverse cross-17">
-        <div class="vertical"></div>
-        <div class="horizontal"></div>
       </div>
     </div>
-
-    <script src="js/fade.js"></script>
-    <script src="js/drawer2.js"></script>
+    <script src="js/fade.js?v=3"></script>
+    <script src="js/drawer2.js?v=6"></script>
   </body>
 </html>

@@ -41,29 +41,22 @@ button {
   all: unset;
 }
 #home {
-  position: absolute;
-
-  top: 12px;
-  left: 12px;
-  font-family: var(--space-mono);
-  font-weight: bold;
-  font-size: 70px;
-
   color: var(--pink);
-  pointer-events: auto;
-  cursor: grab;
 }
+.breadcomb,
+.change-mode {
+  font: clamp(12px, 1.4vw, 20px)/1.2 var(--space-mono);
+  padding: 4px 10px;
+}
+
 .breadcomb {
   width: fit-content;
   position: relative;
   top: 40px;
   left: 150px;
 
-  font-family: var(--space-mono);
-  font-size: 20px;
   background-color: white;
   color: black;
-  padding: 2px;
   a {
     text-transform: uppercase;
   }
@@ -76,14 +69,11 @@ button {
   right: 40px;
   top: 40px;
 
-  padding: 4px 10px;
   color: black;
   background-color: white;
 
   text-transform: uppercase;
 
-  font-family: var(--space-mono);
-  font-size: 30px;
   pointer-events: auto;
   cursor: pointer;
 
@@ -101,14 +91,16 @@ button {
   height: 500px;
 }
 
+/* 기준 카드의 투영 위치가 화면 상단에서 약 30%에 오도록 배치합니다. */
 .stack {
-  position: relative;
-  transform-style: preserve-3d;
-  height: 800px;
+  position: absolute;
+  top: calc(30vh - 125px);
+  left: 0;
+  right: 0;
   width: 300px;
+  height: 800px;
   margin: auto;
-  top: 50%;
-  transform: translateY(-50%);
+  transform-style: preserve-3d;
 }
 
 // ==========================
@@ -187,65 +179,65 @@ body.grid-view .book.flipped .card-content {
   font-family: var(--space-mono);
   font-weight: 200;
 }
-.card-header {
-  padding: 1rem;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  .card_title {
-    font-family: var(--space-mono);
-    font-size: 26px;
-    padding-left: 1rem;
-    // color: #fff; /* 채우기 색상 */
-    // -webkit-text-stroke-width: 2px; /* 외곽선 두께 */
-    // -webkit-text-stroke-color: #ff1010; /* 외곽선 색상 */
-    word-break: break-all;
-  }
-}
 .card-table {
-  height: fit-content;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
+  --card-cell-padding: clamp(4px, 0.65vw, 9px);
+  position: absolute;
+  top: 50%;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
+  display: flex;
   flex-direction: column;
-  border-left: 1px dashed rgb(0, 0, 0);
-  border-right: 1px dashed rgb(0, 0, 0);
-  .row {
-    width: 100%;
-    border-bottom: 1px dashed rgb(0, 0, 0);
-    display: flex;
-    .mono-left {
-      flex: 180px 0 0;
-      font-family: var(--space-mono);
-      border-right: 1px dashed rgb(0, 0, 0);
-      padding: 1rem;
-    }
-    .mono-right {
-      font-family: var(--space-mono);
-      padding: 1rem;
-      text-transform: capitalize;
-    }
-    .center {
-      font-family: var(--space-mono);
-      text-transform: uppercase;
-      flex: 1;
-      padding: 1rem;
-      text-align: center;
-    }
-    .serif-right {
-      font-family: var(--caveat);
-      padding: 1rem;
-    }
-    .desc {
-      font-family: var(--space-mono);
-      text-transform: capitalize;
-      font-size: 14px;
-      padding: 1rem;
-    }
-  }
+  justify-content: center;
+  border-inline: 1px dashed #000;
+  font: clamp(11px, 1vw, 14px)/1.3 var(--space-mono);
+  overflow-wrap: anywhere;
+  transform: translateY(-50%) scale(var(--card-table-scale, 1));
+}
+
+.card-table .row {
+  display: flex;
+  width: 100%;
+  border-bottom: 1px dashed #000;
+}
+
+.card-table .card-header {
+  align-items: center;
+  gap: var(--card-cell-padding);
+  padding: var(--card-cell-padding);
+}
+
+.card-table .card_title {
+  min-width: 0;
+  font-size: clamp(14px, 1.6vw, 24px);
+}
+
+.card-table .mono-left,
+.card-table .mono-right,
+.card-table .desc,
+.card-table .center {
+  padding: var(--card-cell-padding);
+}
+
+.card-table .mono-left {
+  flex: 0 0 30%;
+  border-right: 1px dashed #000;
+}
+
+.card-table .mono-right,
+.card-table .desc {
+  flex: 1;
+  min-width: 0;
+  text-transform: capitalize;
+}
+
+.card-table .center {
+  flex: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.card-table .serif-right {
+  font-family: var(--caveat);
 }
 
 .icon {
@@ -295,12 +287,26 @@ body.grid-view .book.flipped .card-content {
 }
 
 // Preview Layer
+.book .front.thumbnail-unavailable,
+.preview-front.thumbnail-unavailable {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  background-color: var(--pink);
+  color: #111;
+  font-family: var(--space-mono);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .preview-layer {
   position: absolute;
-  width: 800px;
-  height: 480px;
-  top: 500px;
-  left: 300px;
+  width: min(800px, 90vw, 135vh);
+  aspect-ratio: 5 / 3;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   z-index: 9999;
   transform-style: preserve-3d;
   transition: transform 0.8s;
@@ -327,10 +333,7 @@ body.grid-view .book.flipped .card-content {
   color: black;
   transform: rotateY(180deg);
   box-sizing: border-box;
-  padding-left: 2rem;
-  padding-right: 2rem;
-  display: flex;
-  align-items: center;
+  overflow: hidden;
 }
 
 // ==========================
@@ -342,32 +345,38 @@ body.grid-view {
 }
 
 body.grid-view .stack {
-  width: 100% !important;
-  max-width: none !important;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  padding: 40px;
-  padding-top: 0;
   position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 1560px;
   margin: 0 auto;
+  padding: 80px clamp(12px, 3vw, 40px) 32px;
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
   transform: none !important;
-  height: auto;
-  top: auto;
-  perspective: 1000px;
-  top: 80px;
 }
 
 body.grid-view .book {
   position: relative;
-  /* 4개 열: 총 gap 3*20px = 60px 고려 */
-  flex: 0 0 calc((100% - 60px) / 3);
-  min-width: 400px;
-  /* 픽셀 비율 유지 */
-  aspect-ratio: 5 / 3;
+  width: 100%;
+  min-width: 0;
   transform: none !important;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+@media (max-width: 1050px) {
+  body.grid-view .stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  body.grid-view .stack {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    padding-top: 116px;
+  }
 }
 
 .box-t,

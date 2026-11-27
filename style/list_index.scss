@@ -1,9 +1,9 @@
 body {
+  --index-inline-padding: 150px;
   margin: 0;
 
   padding-top: 12px;
-  padding-left: 150px;
-  padding-right: 150px;
+  padding-inline: var(--index-inline-padding);
   color: #fff;
   background: #111;
   overflow-y: auto;
@@ -43,19 +43,8 @@ body.show-default-cursor {
   border: 2px solid rgb(255, 255, 255);
 }
 
-/* 수정: 화면에 고정되도록 fixed로 변경 */
 #home {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  font-family: var(--space-mono);
-  font-weight: bold;
-  font-size: 70px;
   color: var(--green);
-  pointer-events: auto;
-  cursor: grab;
-  /* anchor-nav 같은 다른 요소보다 위에 보이도록 z-index를 충분히 높게 설정 */
-  z-index: 1000;
 }
 .preview-container {
   position: absolute;
@@ -74,7 +63,6 @@ body.show-default-cursor {
 }
 //인덱스 네비게이션
 .nav-sticky {
-  padding-right: 5rem;
   font-family: var(--space-mono);
   position: sticky;
   top: 0;
@@ -83,15 +71,19 @@ body.show-default-cursor {
 }
 
 .anchor-nav {
-  display: flex;
-  font-size: 50px;
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  font-size: clamp(14px, 2.6vw, 50px);
   gap: 4px;
   padding: 4px 8px;
+  padding-left: max(
+    8px,
+    calc(var(--home-mark-inset) + var(--home-mark-size) * 1.25 + 16px - var(--index-inline-padding))
+  );
   a {
-    flex: 52px 0 0;
     text-align: center;
     text-decoration: none;
-    padding: 4px 8px;
+    padding: 4px 0;
     border-radius: 4px;
     transition: background 0.3s ease;
 
@@ -101,6 +93,24 @@ body.show-default-cursor {
     }
   }
 }
+@media (max-width: 900px) {
+  .anchor-nav {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  #anchor-nav-spec a {
+    grid-column: span 2;
+    justify-self: start;
+  }
+}
+
+.index-page .site-credit {
+  left: max(16px, env(safe-area-inset-left));
+  right: auto;
+  text-align: left;
+}
+
 //인덱스 영문 묶음 박스
 .eng-list-item {
   display: flex;
@@ -131,26 +141,28 @@ body.show-default-cursor {
     }
     .title {
       flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
       font-family: var(--space-grotesk);
     }
     .type {
-      flex: 120px 0 0;
+      flex: 0 0 clamp(64px, 10vw, 120px);
       text-align: center;
       font-family: var(--space-mono);
     }
 
     .saved {
-      flex: 200px 0 0;
+      flex: 0 0 clamp(112px, 16vw, 200px);
       text-align: center;
       font-family: var(--space-mono);
     }
     .category {
-      flex: 150px 0 0;
+      flex: 0 0 clamp(80px, 12vw, 150px);
       text-align: center;
       font-family: var(--space-mono);
     }
     .callno {
-      flex: 200px 0 0;
+      flex: 0 0 clamp(112px, 16vw, 200px);
       text-align: center;
       font-family: var(--space-mono);
     }
@@ -204,6 +216,7 @@ body.show-default-cursor {
 
   .value-container {
     flex: 1;
+    min-width: 0;
     &.index-row {
       * {
         // font-weight: bold !important;

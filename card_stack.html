@@ -4,19 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Scroll and pick the card</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <link rel="stylesheet" type="text/css" href="style/reset.css" />
     <link rel="stylesheet" type="text/css" href="style/fade.css" />
-    <link rel="stylesheet" type="text/css" href="style/card_stack.css" />
+    <link rel="stylesheet" type="text/css" href="style/card_stack.css?v=fit-table" />
+    <link rel="stylesheet" href="style/viewport.css?v=4" />
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <link
       href="https://fonts.cdnfonts.com/css/abhaya-libre-2"
       rel="stylesheet"
     />
   </head>
-  <body class="fade-out">
+  <body class="fade-out card-page">
+    <p class="mobile-notice" lang="ko">이 작품은 데스크톱에서 감상하는 것을 권장합니다.</p>
+    <footer class="site-credit">
+      <span class="site-credit-author"><span lang="ko">맹자윤</span> <span lang="en">Jayoon Maeng</span></span>
+      <a href="mailto:jayoonmaeng@gmail.com">jayoonmaeng@gmail.com</a>
+      <small lang="en">© 2024 Jayoon Maeng. All rights reserved.</small>
+    </footer>
     <div class="cursor"></div>
     <div class="cursor-follower"></div>
-    <div id="home">**</div>
+    <a id="home" href="index.html" aria-label="랜딩 페이지로 돌아가기">**</a>
     <button id="toggle-view" class="change-mode" style="z-index: 99">
       Grid
     </button>
@@ -28,11 +39,7 @@
     </div>
 
     <div class="stack" id="stack"></div>
+    <script src="js/fade.js"></script>
+    <script src="js/card.js?v=7"></script>
   </body>
-  <script src="data/category_sorted.js"></script>
-  <script src="data/datecat_sorted.js"></script>
-  <script src="data/tagcat_sorted.js"></script>
-  <script src="data/bookmark_flat.js"></script>
-  <script src="js/card.js"></script>
-  <script src="js/fade.js"></script>
 </html>

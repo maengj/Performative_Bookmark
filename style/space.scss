@@ -33,13 +33,6 @@ body {
   }
 }
 
-body,
-html {
-  width: 2560px;
-  height: 1440px;
-  position: relative;
-  overflow: hidden;
-}
 .cursor,
 .cursor-follower {
   position: fixed;
@@ -64,8 +57,8 @@ html {
 
 /* 3D 공간: 카메라(원근감) 설정 */
 .scene {
-  width: 100vw; /* 장면 전체 너비 */
-  height: 100vh; /* 장면 전체 높이 */
+  width: 100%; /* 장면 전체 너비 */
+  height: 100%; /* 장면 전체 높이 */
   perspective: 1000px; /* 카메라 시점의 원근감 */
   perspective-origin: 50% 50%; /* 중앙 시점 */
   position: relative;
@@ -77,6 +70,7 @@ html {
   left: 50%;
   top: 50%;
   transform-style: preserve-3d;
+  pointer-events: none;
   /* 박스의 중심을 스테이지 중심으로 맞추고, 카메라가 터널 입구를 바라보게 함 */
   /* 카메라가 z=0에 있다고 가정하고, 박스의 가장 가까운 면이 z=0에 오도록 조정 */
   transform: translate(-50%, -50%) translateZ(-$box-depth / 2); /* 박스 전체를 뒤로 밀어넣어 카메라가 터널 입구를 바라보게 함 */
@@ -85,8 +79,8 @@ html {
 
 .outer-stage {
   position: fixed;
-  width: 2560px;
-  height: 1440px;
+  width: 100%;
+  height: 100%;
   top: 0;
   left: 0;
   display: flex;
@@ -692,6 +686,16 @@ html {
 //   transition: ease-in-out 0.2s;
 // }
 
+/* 장식 면을 통과해 실제 조작 요소만 포인터 입력을 받습니다. */
+#next-step,
+#recommend,
+#unlabeled,
+#favorite,
+#about,
+.stage .step-circle {
+  pointer-events: auto;
+}
+
 #next-step:hover {
   background-color: var(--blue);
   border: 4px solid white;
@@ -781,20 +785,24 @@ html {
   z-index: 1;
 }
 
-//_______________________________________camera-light
-// Motion Detection Light Effect Styles
+/* 마우스 움직임에 반응하는 배경 조명 */
 .light-source {
   position: fixed;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   top: 0;
   left: 0;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
-  transition: opacity 1.2s ease-in-out;
+  transition: opacity 850ms ease-out;
   mix-blend-mode: screen; /* 💡 자연스러운 조도효과 */
 }
+.light-source.is-lit {
+  opacity: 0.5;
+  transition-duration: 240ms;
+}
+
 #light-source-0 {
   /* 상단 좌측 */
   background: radial-gradient(
@@ -844,10 +852,7 @@ html {
   );
 }
 
-#videoFeed,
-#debugCanvas {
-  display: none;
-}
+
 
 .reset.grid.rect-front {
   grid-template-columns: repeat(5, 1fr);
@@ -901,6 +906,7 @@ html {
 }
 
 #next-step {
+  text-decoration: none;
   background-color: var(--yellow);
   font-family: var(--space-mono);
   font-size: 18px;

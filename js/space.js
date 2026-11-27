@@ -47,8 +47,8 @@ function updateBulbPosition(e_pageX, e_pageY) {
   const frontGridOffset = $frontGrid.offset(); // .rect-front의 화면상 위치
 
   // 마우스 위치를 .rect-front 기준으로 변환
-  let relativeX = e_pageX - frontGridOffset.left;
-  let relativeY = e_pageY - frontGridOffset.top;
+  let relativeX = (e_pageX - frontGridOffset.left) / stageScale;
+  let relativeY = (e_pageY - frontGridOffset.top) / stageScale;
 
   // bulb_light의 중심이 마우스 커서를 따르도록 위치 조정 (너비/높이 300px의 절반인 150px 빼줌)
   const bulbOffsetX = 150;
@@ -108,7 +108,7 @@ $(document).ready(function () {
           html = `<div id="favorite" class="element grid-cell cell-${i}">Favorite</div>`;
         }
         if (i == 24 && selector == ".rect-left") {
-          html = `<div id="next-step" class="element grid-cell cell-${i}">NEXT SPACE >></div>`;
+          html = `<a id="next-step" class="element grid-cell cell-${i}" href="drawer2.html">NEXT SPACE >></a>`;
         }
         $faceGridElement.append(html);
       }
@@ -140,109 +140,54 @@ $(document).ready(function () {
       });
   });
 
-  // 3. Today's Recommend & Unlabeled 데이터 로드 및 표시 (내용 동일하므로 생략 가능, 필요시 아래 코드 블록 사용)
-  //--------------------------------------today's Recommend
-  $(function () {
-    $.getJSON("results3.json", function (data) {
-      // 1) "북마크바" 카테고리 제외
-      const filtered = data.filter((cat) => cat.category !== "북마크바");
+  let bookmarkPromise;
+  const loadedPanels = new Set();
 
-      // 2) 남은 카테고리의 모든 북마크 합치기
-      let all = [];
-      filtered.forEach((cat) => {
-        if (Array.isArray(cat.bookmarks)) {
-          all = all.concat(cat.bookmarks);
-        }
-      });
-      if (!all.length) return;
+  async function loadBookmarkPanel(panel) {
+    if (loadedPanels.has(panel)) return;
+    loadedPanels.add(panel);
+    try {
+      bookmarkPromise ??= loadDataScript("data/bookmark_flat.js");
+      await bookmarkPromise;
+      const bookmarks = bookmark_flat.bookmarks;
+      if (!bookmarks.length) return;
 
-      // 3) 랜덤 선택
-      const choice =
-        bookmark_flat["bookmarks"][
-          Math.floor(Math.random() * bookmark_flat["bookmarks"].length)
-        ];
+      if (panel === "recommend") {
+        const choice = bookmarks[Math.floor(Math.random() * bookmarks.length)];
+        const $win = $("#recommend-window");
+        const imgUrl = choice.meta["og:image"];
+        const saved = convertTimestampToYYYYMMDD(choice.date_added);
 
-      var dat = choice["meta"];
-      console.log(choice, dat, dat.description);
-      // 4) 이미지 URL 결정
-      const imgUrl = choice["meta"]["og:image"];
-
-      // 5) 설명 결정
-      var desc = dat.description;
-
-      // 6) 저장일
-      let saved =
-        convertTimestampToYYYYMMDD(choice.date_added) == "1601-01-01"
-          ? "-"
-          : convertTimestampToYYYYMMDD(choice.date_added);
-
-      // 7) DOM 반영
-      const $win = $("#recommend-window");
-
-      $win
-        .find(".rec-title .rec-link")
-        .attr("href", choice.url || "#")
-        .text(choice.name || "제목 없음");
-
-      if (imgUrl) {
-        $win
-          .find(".ogimage")
-          .attr("src", imgUrl)
-          .attr("alt", choice.title || "")
-          .show();
+        $win.find(".rec-link").attr("href", choice.url || "#").text(choice.name || "제목 없음");
+        $win.find(".ogimage").toggle(Boolean(imgUrl));
+        if (imgUrl) $win.find(".ogimage").attr({ src: imgUrl, alt: choice.name || "" });
+        $win.find(".desc").text(choice.meta.description || "");
+        $win.find(".date").text(saved === "1601-01-01" ? "-" : saved);
       } else {
-        $win.find(".ogimage").hide();
-      }
-
-      $win.find(".desc").text(desc);
-      $win.find(".date").text(saved);
-    }).fail(function (_, status, err) {
-      console.error("북마크 JSON 로드 실패:", status, err);
-    });
-  });
-  //----------------------------unlabeled 불러오기
-  $(function () {
-    fetch("results3.json")
-      .then((res) => res.json())
-      .then((data) => {
-        const bar = bookmark_flat;
-        console.log(bar);
-        if (!bar || !Array.isArray(bar.bookmarks)) return;
-        const arr = bar.bookmarks.slice();
-        console.log(arr);
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-
-        [".list1", ".list2", ".list3"].forEach((sel, idx) => {
-          const bm = arr[idx];
-          console.log(bm, idx);
-          const $p = $("#unlabeled-window").find(`p.url${sel}`);
-
-          $p.empty();
-          if (bm) {
-            const $a = $("<a>")
-              .attr({
-                href: bm.url || "#",
-                target: "_blank",
-                rel: "noopener",
-              })
-              .html(
-                `<div class="favi" style="background-image:url(${
-                  bm.icons[0]
-                })"></div> ${bm.name || "제목 없음"}`
-              );
-            $p.append($a);
-          }
+        const remaining = bookmarks.slice();
+        $("#unlabeled-window p.url").each(function () {
+          const [bookmark] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
+          if (!bookmark) return;
+          const $icon = $("<div>").addClass("favi");
+          if (bookmark.icons?.[0]) $icon.css("background-image", `url("${bookmark.icons[0]}")`);
+          const $link = $("<a>")
+            .attr({ href: bookmark.url || "#", target: "_blank", rel: "noopener" })
+            .append($icon, document.createTextNode(" " + (bookmark.name || "제목 없음")));
+          $(this).empty().append($link);
         });
-      })
-      .catch((err) => console.error("JSON 로드 실패:", err));
-  });
+      }
+    } catch (error) {
+      bookmarkPromise = undefined;
+      loadedPanels.delete(panel);
+      console.error("북마크 데이터 로드 실패:", error);
+    }
+  }
 
   // 4. 버튼 클릭 윈도우 오픈/클로즈 토글
   $("#recommend, #unlabeled, #about, #favorite").on("click", function () {
-    const windowId = "#" + $(this).attr("id") + "-window";
+    const panel = this.id;
+    if (panel === "recommend" || panel === "unlabeled") loadBookmarkPanel(panel);
+    const windowId = "#" + panel + "-window";
     const isActive = $(this).hasClass("active"); // 'active' 또는 'display' 클래스로 상태 관리 통일
 
     if (isActive) {
@@ -260,6 +205,7 @@ $(document).ready(function () {
 // --- 전역 이벤트 핸들러 ---
 
 // 마우스 휠 이벤트: Z축 줌 인/아웃
+let previousFace;
 $(window).on("wheel", function (e) {
   if (e.originalEvent.deltaY > 0) {
     currentZ += 4; // 줌인
@@ -271,47 +217,54 @@ $(window).on("wheel", function (e) {
   updateStageTransform();
   e.preventDefault(); // 페이지 스크롤 방지
 
-  var step_1 = 1000;
-  var step_2 = 1080;
-  var step_3 = 1160;
-  var step_4 = 1220;
-  console.log(currentZ);
-  if (currentZ < step_1) {
-    $(".face-img-1").fadeIn();
-  } else {
-    $(".face-img-1").fadeOut();
-  }
-  if (currentZ >= step_1 && currentZ < step_2) {
-    $(".face-img-2").fadeIn();
-  } else {
-    $(".face-img-2").fadeOut();
-  }
-  if (currentZ >= step_2 && currentZ < step_3) {
-    $(".face-img-3").fadeIn();
-  } else {
-    $(".face-img-3").fadeOut();
-  }
-  if (currentZ >= step_3 && currentZ < step_4) {
-    $(".face-img-4").fadeIn();
-  } else {
-    $(".face-img-4").fadeOut();
+  const activeFace = currentZ < 1000 ? 1 : currentZ < 1080 ? 2 :
+    currentZ < 1160 ? 3 : currentZ < 1220 ? 4 : 0;
+  if (activeFace !== previousFace) {
+    for (let index = 1; index <= 4; index++) {
+      const $face = $(`.face-img-${index}`).stop(true, true);
+      if (index === activeFace) $face.fadeIn();
+      else $face.fadeOut();
+    }
+    previousFace = activeFace;
   }
 });
 
+const motionLights = Array.from(document.querySelectorAll(".light-source"));
+let previousLight = -1;
+let nextLightTime = 0;
+
+function pulseMotionLight() {
+  const now = performance.now();
+  if (now < nextLightTime || motionLights.length === 0) return;
+
+  // 같은 위치가 연달아 켜지지 않도록 직전 조명을 제외합니다.
+  const candidates = motionLights.filter((_, index) => index !== previousLight);
+  const light = (candidates.length ? candidates : motionLights)[
+    Math.floor(Math.random() * (candidates.length || motionLights.length))
+  ];
+  previousLight = motionLights.indexOf(light);
+  nextLightTime = now + 650;
+  light.classList.add("is-lit");
+  window.setTimeout(() => light.classList.remove("is-lit"), 720);
+}
+
 // 마우스 이동 이벤트: 스테이지 X축 이동, bulb_light 위치 업데이트, 커스텀 커서 위치 업데이트
 $(document).on("mousemove", function (e) {
-  // 1. 스테이지 X축 이동 (카메라 패닝 효과)
-  const windowWidth = $(window).width();
-  const centerX = windowWidth / 2;
-  const diffX = e.clientX - centerX;
-  const maxTranslation = 150;
-  currentX = (diffX / centerX) * maxTranslation * 0.5;
-  updateStageTransform();
-  // Y축 추가
-  const windowHeight = $(window).height();
-  const centerY = windowHeight / 2;
-  const diffY = e.clientY - centerY;
-  currentY = (diffY / centerY) * maxTranslation * 0.2;
+  pulseMotionLight();
+  if (!$(e.target).closest("#next-step, #recommend, #unlabeled, #favorite, .window, .step-circle").length) {
+    // 1. 스테이지 X축 이동 (카메라 패닝 효과)
+    const windowWidth = $(window).width();
+    const centerX = windowWidth / 2;
+    const diffX = e.clientX - centerX;
+    const maxTranslation = 150;
+    currentX = (diffX / centerX) * maxTranslation * 0.5;
+    // Y축 추가
+    const windowHeight = $(window).height();
+    const centerY = windowHeight / 2;
+    const diffY = e.clientY - centerY;
+    currentY = (diffY / centerY) * maxTranslation * 0.2;
+    updateStageTransform();
+  }
 
   // 2. bulb_light 위치 업데이트
   updateBulbPosition(e.pageX, e.pageY);
@@ -325,159 +278,6 @@ $(document).on("mousemove", function (e) {
   }
 });
 
-// --- 배경 카메라 라이트 효과 ---
-// (이 부분은 코드가 길고 독립적이므로, 기존 코드를 그대로 사용하시되,
-//  다른 DOMContentLoaded 리스너와 충돌하지 않는지 확인하세요.
-//  일반적으로 하나의 JS 파일에는 하나의 DOMContentLoaded 또는 $(document).ready를
-//  최상위 레벨에 두는 것이 좋습니다. 또는 기능을 모듈화합니다.)
-//  제공해주신 코드에서는 두 개의 DOMContentLoaded 리스너가 있었습니다.
-//  아래는 그중 두 번째, 더 간결화된 버전을 사용합니다.
-document.addEventListener("DOMContentLoaded", () => {
-  const videoElement = document.getElementById("videoFeed");
-  const canvasElement = document.getElementById("debugCanvas");
-
-  if (!videoElement || !canvasElement) {
-    console.error(
-      "비디오 또는 캔버스 요소를 찾을 수 없습니다. (카메라 라이트)"
-    );
-    return;
-  }
-  const ctx = canvasElement.getContext("2d", { willReadFrequently: true });
-  if (!ctx) {
-    console.error("2D 컨텍스트를 가져올 수 없습니다. (카메라 라이트)");
-    return;
-  }
-
-  const lightSourceDivs = [
-    document.getElementById("light-source-0"),
-    document.getElementById("light-source-1"),
-    document.getElementById("light-source-2"),
-    document.getElementById("light-source-3"),
-    document.getElementById("light-source-4"),
-    document.getElementById("light-source-5"),
-  ];
-  lightSourceDivs.forEach((div, index) => {
-    if (!div) console.warn(`light-source-${index} 요소를 찾을 수 없습니다.`);
-  });
-
-  let prevImageData = null;
-  let streamActive = false;
-  let effectTimeouts = [null, null, null, null, null, null];
-  const LIGHT_EFFECT_DURATION = 800;
-  const RENDER_WIDTH = 60;
-  const RENDER_HEIGHT = 45;
-  const pixelDiffThreshold = 30;
-  const quadrantMotionThresholdFactor = 0.025;
-  const numRows = 2;
-  const numCols = 3;
-  const quadWidth = RENDER_WIDTH / numCols;
-  const quadHeight = RENDER_HEIGHT / numRows;
-  const quadrantThreshold =
-    quadWidth * quadHeight * quadrantMotionThresholdFactor;
-  const quadrantCoords = [];
-  for (let r = 0; r < numRows; r++) {
-    for (let c = 0; c < numCols; c++) {
-      quadrantCoords.push({
-        x: c * quadWidth,
-        y: r * quadHeight,
-        name: `R${r}C${c}`,
-      });
-    }
-  }
-
-  async function setupCamera() {
-    if (streamActive) return;
-    console.log("카메라 라이트: setupCamera 시작");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 320 }, height: { ideal: 240 } },
-        audio: false,
-      });
-      videoElement.srcObject = stream;
-      await new Promise((resolve) => (videoElement.onloadedmetadata = resolve));
-      canvasElement.width = RENDER_WIDTH;
-      canvasElement.height = RENDER_HEIGHT;
-      streamActive = true;
-      console.log("카메라 라이트: 움직임 감지 활성화됨");
-      requestAnimationFrame(detectMotionInQuadrants);
-    } catch (error) {
-      console.error("카메라 라이트: 카메라 접근 오류:", error);
-      if (error.name === "NotAllowedError") {
-        alert(
-          "카메라 접근 권한이 거부되었습니다. 배경 라이트 효과를 사용하려면 권한을 허용해야 합니다."
-        );
-      } else if (error.name === "NotFoundError") {
-        alert("사용 가능한 카메라를 찾을 수 없습니다. (배경 라이트)");
-      }
-    }
-  }
-
-  function deactivateLightSource(quadrantIndex) {
-    if (!lightSourceDivs[quadrantIndex]) return;
-    lightSourceDivs[quadrantIndex].style.opacity = "0";
-    if (effectTimeouts[quadrantIndex])
-      clearTimeout(effectTimeouts[quadrantIndex]);
-    effectTimeouts[quadrantIndex] = null;
-  }
-
-  function activateLightSource(quadrantIndex) {
-    if (!lightSourceDivs[quadrantIndex]) return;
-    if (effectTimeouts[quadrantIndex])
-      clearTimeout(effectTimeouts[quadrantIndex]);
-    lightSourceDivs[quadrantIndex].style.opacity = "0.5";
-    effectTimeouts[quadrantIndex] = setTimeout(() => {
-      deactivateLightSource(quadrantIndex);
-    }, LIGHT_EFFECT_DURATION);
-  }
-
-  function detectMotionInQuadrants() {
-    if (!streamActive) return;
-    ctx.drawImage(videoElement, 0, 0, RENDER_WIDTH, RENDER_HEIGHT);
-    const currentFrame = ctx.getImageData(0, 0, RENDER_WIDTH, RENDER_HEIGHT);
-    const currentImageData = currentFrame.data;
-    if (prevImageData) {
-      for (let qIdx = 0; qIdx < quadrantCoords.length; qIdx++) {
-        const qDef = quadrantCoords[qIdx];
-        let changedPixelsInQuad = 0;
-        for (
-          let y = Math.floor(qDef.y);
-          y < Math.floor(qDef.y + quadHeight);
-          y++
-        ) {
-          for (
-            let x = Math.floor(qDef.x);
-            x < Math.floor(qDef.x + quadWidth);
-            x++
-          ) {
-            const i = (y * RENDER_WIDTH + x) * 4;
-            const rDiff = Math.abs(currentImageData[i] - prevImageData[i]);
-            const gDiff = Math.abs(
-              currentImageData[i + 1] - prevImageData[i + 1]
-            );
-            const bDiff = Math.abs(
-              currentImageData[i + 2] - prevImageData[i + 2]
-            );
-            if ((rDiff + gDiff + bDiff) / 3 > pixelDiffThreshold) {
-              changedPixelsInQuad++;
-            }
-          }
-        }
-        if (changedPixelsInQuad > quadrantThreshold) {
-          if (
-            lightSourceDivs[qIdx] &&
-            (!effectTimeouts[qIdx] ||
-              lightSourceDivs[qIdx].style.opacity === "0")
-          ) {
-            activateLightSource(qIdx);
-          }
-        }
-      }
-    }
-    prevImageData = new Uint8ClampedArray(currentImageData);
-    requestAnimationFrame(detectMotionInQuadrants);
-  }
-  setupCamera(); // 페이지 로드 시 카메라 직접 시작
-});
 $(document).ready(function () {
   $("#home").on("click", function () {
     window.location.href = "index.html";
@@ -488,7 +288,7 @@ $(document).ready(function () {
   $("#cards-btn").on("click", function () {
     window.location.href = "card_stack.html";
   });
-  $("#drawer-btn,#next-step").on("click", function () {
+  $("#drawer-btn").on("click", function () {
     window.location.href = "drawer2.html";
   });
 
